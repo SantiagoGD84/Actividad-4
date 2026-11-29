@@ -96,6 +96,10 @@ Verificación realizada con Chromium: Dashboard, Productos, Lotes, Movimientos, 
 
 Si una tabla continúa mostrando datos antiguos, recargar con `Ctrl+F5` o reiniciar el servidor Vite. Las tablas de Productos, Lotes, Usuarios y Alertas muestran estados explícitos de carga, datos vacíos y errores.
 
+## Conectividad frontend-backend
+
+En desarrollo, las peticiones frontend usan la ruta relativa `/api`. Vite las redirige al backend en `http://localhost:3000` mediante el proxy configurado en `frontend/vite.config.js`. Esto evita depender de CORS o de una URL absoluta almacenada en caché. El HTML también incluye encabezados y metadatos para evitar caché obsoleta.
+
 ## Publicación
 
 - Frontend: Vercel, con `VITE_API_URL` apuntando al backend público.
