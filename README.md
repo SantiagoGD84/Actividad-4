@@ -92,6 +92,10 @@ Se corrigieron las flechas de función en los mapas JSX de Productos, Lotes, Mov
 
 Verificación realizada con Chromium: Dashboard, Productos, Lotes, Movimientos, Alertas, Reportes y Usuarios fueron visibles y no mostraron errores `PAGEERROR`.
 
+## Solución de caché visual
+
+Si una tabla continúa mostrando datos antiguos, recargar con `Ctrl+F5` o reiniciar el servidor Vite. Las tablas de Productos, Lotes, Usuarios y Alertas muestran estados explícitos de carga, datos vacíos y errores.
+
 ## Publicación
 
 - Frontend: Vercel, con `VITE_API_URL` apuntando al backend público.
