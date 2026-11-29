@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMINISTRADOR
+  SUPERVISOR
+  OPERARIO
+  AUDITOR
+}
+
+enum LotStatus {
+  DISPONIBLE
+  AGOTADO
+  VENCIDO
+  RETENIDO
+}
+
+enum MovementType {
+  ENTRADA
+  SALIDA
+}
+
+model User {
+  id           Int         @id @default(autoincrement())
+  name         String
+  email        String      @unique
+  passwordHash String
+  role         Role
+  active       Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  movements    Movement[]
+  auditLogs    AuditLog[]
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now())
+}
+
+model Product {
+  id          Int       @id @default(autoincrement())
+  code        String    @unique
+  name        String
+  description String
+  categoryId  Int
+  category    Category  @relation(fields: [categoryId], references: [id])
+  presentation String
+  unit        String
+  minimumStock Int
+  active      Boolean   @default(true)
+  lots        Lot[]
+  movements   Movement[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Supplier {
+  id        Int        @id @default(autoincrement())
+  name      String
+  phone     String?
+  email     String?
+  movements Movement[]
+  createdAt DateTime   @default(now())
+}
+
+model Lot {
+  id               Int          @id @default(autoincrement())
+  code             String       @unique
+  productId        Int
+  product          Product      @relation(fields: [productId], references: [id])
+  productionDate   DateTime
+  entryDate        DateTime
+  expirationDate   DateTime
+  initialQuantity  Int
+  availableQuantity Int
+  temperature      Float?
+  location         String
+  status           LotStatus    @default(DISPONIBLE)
+  movements        Movement[]
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model Movement {
+  id         Int          @id @default(autoincrement())
+  type       MovementType
+  productId  Int
+  product    Product      @relation(fields: [productId], references: [id])
+  lotId      Int
+  lot        Lot          @relation(fields: [lotId], references: [id])
+  quantity   Int
+  date       DateTime     @default(now())
+  reason     String?
+  destination String?
+  supplierId Int?
+  supplier   Supplier?    @relation(fields: [supplierId], references: [id])
+  observations String?
+  userId     Int
+  user       User         @relation(fields: [userId], references: [id])
+  createdAt  DateTime     @default(now())
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  createdAt DateTime @default(now())
+}
