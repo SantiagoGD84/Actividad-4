@@ -86,6 +86,12 @@ PostgreSQL está conectado y operativo. `GET /api/health` devuelve `database: po
 - Capturas reales guardadas en `docs/evidencias`.
 - Docker Desktop quedó instalado, pero el motor no respondió durante esta ejecución y el stack Compose no pudo verificarse.
 
+## Corrección de módulos visibles
+
+Se corrigieron las flechas de función en los mapas JSX de Productos, Lotes, Movimientos, Reportes y Usuarios. Estas expresiones habían quedado escritas sin el operador `=>`, lo que generaba referencias a variables no definidas y una página blanca.
+
+Verificación realizada con Chromium: Dashboard, Productos, Lotes, Movimientos, Alertas, Reportes y Usuarios fueron visibles y no mostraron errores `PAGEERROR`.
+
 ## Publicación
 
 - Frontend: Vercel, con `VITE_API_URL` apuntando al backend público.
