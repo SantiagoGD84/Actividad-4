@@ -5,6 +5,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
 from docx.enum.section import WD_SECTION
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+import os
 
 doc=Document()
 sec=doc.sections[0]
@@ -77,7 +78,7 @@ doc.add_page_break()
 
 add_title("Introducción")
 add_text("Las aplicaciones web permiten centralizar procesos y facilitar la consulta de información desde diferentes dispositivos. En el sector lácteo, una aplicación para inventarios reduce errores asociados al registro manual, mejora la trazabilidad de lotes y permite anticipar vencimientos y faltantes. Este trabajo continúa la propuesta desarrollada en la Actividad 02 y integra frontend, backend y persistencia en un producto mínimo viable.")
-add_text("El sistema Buena Leche combina ReactJS para la interfaz, Axios para las comunicaciones HTTP, Express para la API REST y PostgreSQL con Prisma como base de datos propuesta. JWT y roles permiten controlar el acceso, mientras que Swagger documenta los servicios disponibles. Las tecnologías restantes contempladas en la arquitectura original, como Kubernetes y mensajería orientada a eventos, se presentan como evolución futura y no como componentes desplegados en este MVP.")
+add_text("El sistema Buena Leche combina ReactJS para la interfaz, Axios para las comunicaciones HTTP, Express para la API REST y PostgreSQL con Prisma como base de datos real. JWT y roles permiten controlar el acceso, mientras que Swagger documenta los servicios disponibles. Las tecnologías restantes contempladas en la arquitectura original, como Kubernetes y mensajería orientada a eventos, se presentan como evolución futura y no como componentes desplegados en este MVP.")
 
 add_title("Objetivos")
 add_heading("Objetivo general")
@@ -163,7 +164,24 @@ screens=[
 ]
 for title,desc in screens:
     add_heading(title); add_text(desc)
-    add_text("[ESPACIO PARA CAPTURA REAL: "+title+"]")
+    evidence_names={
+        "Inicio de sesión":"01-login.png","Dashboard":"02-dashboard.png",
+        "Productos":"03-productos.png","Lotes":"04-lotes.png",
+        "Entradas":"05-movimientos.png","Salidas":"05-movimientos.png",
+        "Alertas":"06-alertas.png","Reportes":"07-reportes.png",
+        "Usuarios":"08-usuarios.png"
+    }
+    image=os.path.join("docs","evidencias",evidence_names[title])
+    if os.path.exists(image):
+        p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.first_line_indent=Cm(0)
+        p.add_run().add_picture(image,width=Cm(15))
+        c=doc.add_paragraph("Figura. Captura real de "+title+".")
+        c.alignment=WD_ALIGN_PARAGRAPH.CENTER
+        c.paragraph_format.first_line_indent=Cm(0)
+        c.runs[0].italic=True
+    else:
+        add_text("[CAPTURA PENDIENTE: "+title+"]")
 
 add_title("Base de datos y backend")
 add_text("El modelo Prisma define Users, Products, Categories, Lots, Movements, Suppliers y AuditLogs. Las relaciones conectan productos con categorías y lotes, y movimientos con productos, lotes, proveedores y usuarios.")
@@ -179,7 +197,7 @@ model Lot {
   expirationDate     DateTime
   location           String
 }""")
-add_text("Las operaciones FEFO priorizan lotes por fecha de vencimiento y excluyen vencidos. Las operaciones actuales de demostración se mantienen en memoria con información visible en /api/health como database: demo-memory. Prisma y Docker Compose contienen la ruta prevista para PostgreSQL real.")
+add_text("Las operaciones FEFO priorizan lotes por fecha de vencimiento y excluyen vencidos. Las operaciones normales ya utilizan PostgreSQL real mediante Prisma ORM. El endpoint /api/health devolvió database: postgresql y connected: true después de reiniciar el backend.")
 
 add_title("Seguridad y roles")
 for role,access in [
@@ -200,6 +218,15 @@ add_heading("Publicación")
 add_text("La opción propuesta es Vercel para el frontend y Render o Railway para el backend. Las URL públicas deben escribirse en las variables antes de publicar. No se afirma que exista una URL desplegada sin haberla publicado y comprobado.")
 
 add_title("Pruebas y evidencia")
+swagger_image=os.path.join("docs","evidencias","09-swagger.png")
+if os.path.exists(swagger_image):
+    p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.first_line_indent=Cm(0)
+    p.add_run().add_picture(swagger_image,width=Cm(15))
+    c=doc.add_paragraph("Figura. Captura real de Swagger.")
+    c.alignment=WD_ALIGN_PARAGRAPH.CENTER
+    c.paragraph_format.first_line_indent=Cm(0)
+    c.runs[0].italic=True
 tests=[
 ("Compilación del frontend","Aprobada","Vite construyó el proyecto sin errores. Persistió una advertencia de tamaño de chunk."),
 ("Backend iniciado","Aprobada","API disponible en http://localhost:3000."),
@@ -209,7 +236,8 @@ tests=[
 ("Alertas","Aprobada","GET /api/alerts identificó vencidos, próximos a vencer y stock bajo."),
 ("Operación FEFO","Aprobada","La salida de prueba retiró 5 unidades del lote indicado."),
 ("Swagger","Aprobada","GET /api-docs/ respondió con HTTP 200."),
-("PostgreSQL local","Pendiente de completar","El ejecutable no estuvo disponible en el PATH al verificar. Docker Compose conserva la configuración.")
+("PostgreSQL local","Aprobada","PostgreSQL 17 ejecutó las migraciones, cargó datos iniciales y conservó movimientos y existencias después del reinicio."),
+("Docker Compose","Pendiente","Docker Desktop y el CLI quedaron instalados, pero el motor no respondió a docker info ni ejecutó el stack Compose.")
 ]
 t=doc.add_table(rows=1,cols=3); t.alignment=WD_TABLE_ALIGNMENT.CENTER
 for i,h in enumerate(["Prueba","Estado","Resultado"]): t.rows[0].cells[i].text=h
@@ -220,7 +248,7 @@ for row in tests:
 add_title("Conclusiones")
 add_text("La integración entre ReactJS, Axios y Express permitió representar el flujo completo de autenticación e inventario. Los Hooks y Context API separaron responsabilidades y facilitaron el acceso a la sesión.")
 add_text("La gestión FEFO mejora la trazabilidad y evita salidas de lotes vencidos. Las alertas y reportes proporcionan información operativa para decisiones tempranas.")
-add_text("Swagger facilita probar y documentar la API. PostgreSQL y Prisma quedaron preparados para la persistencia real, aunque la demostración ejecutada utiliza datos en memoria mientras se completa la instalación local.")
+add_text("Swagger facilita probar y documentar la API. PostgreSQL y Prisma mantienen de forma persistente productos, lotes, usuarios y movimientos; la comprobación después de reiniciar el backend confirmó que las existencias continuaban disponibles.")
 
 add_title("Bibliografía")
 refs=[

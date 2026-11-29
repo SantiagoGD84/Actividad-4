@@ -72,7 +72,19 @@ npm run prisma:seed
 npm start
 ```
 
-El modo actual ejecutado en esta máquina utiliza datos demo en memoria hasta completar la conexión a PostgreSQL. El servicio informa `database: demo-memory` en `GET /api/health`.
+PostgreSQL está conectado y operativo. `GET /api/health` devuelve `database: postgresql` y `connected: true`.
+
+## Verificación realizada
+
+- Migración Prisma aplicada a PostgreSQL 17.
+- Datos iniciales cargados: 13 productos, 4 lotes y 4 usuarios.
+- CRUD de productos probado con creación y actualización reales.
+- Entradas y salidas probadas mediante transacciones.
+- Reinicio del backend probado; los movimientos y existencias permanecieron disponibles.
+- Frontend compilado con Vite.
+- Swagger respondió HTTP 200.
+- Capturas reales guardadas en `docs/evidencias`.
+- Docker Desktop quedó instalado, pero el motor no respondió durante esta ejecución y el stack Compose no pudo verificarse.
 
 ## Publicación
 
