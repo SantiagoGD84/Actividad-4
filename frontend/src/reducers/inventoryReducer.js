@@ -1,4 +1,4 @@
-export const initialInventoryState={search:"",category:"",loading:false,error:"",items:[]};
+export const initialInventoryState={search:"",category:"",loading:true,error:"",items:[]};
 export function inventoryReducer(state,action){
   switch(action.type){
     case "SET_SEARCH": return {...state,search:action.value};

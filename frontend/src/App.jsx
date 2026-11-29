@@ -70,7 +70,12 @@ class ModuleErrorBoundary extends Component{
 function Products(){
   const [state,dispatch]=useReducer(inventoryReducer,initialInventoryState),[form,setForm]=useState(null),[message,setMessage]=useState("");
   async function load(){dispatch({type:"LOADING"});try{const {data}=await api.get("/api/products",{params:{search:state.search,category:state.category}});dispatch({type:"LOADED",items:data});}catch(e){dispatch({type:"ERROR",error:"No fue posible cargar los productos"});}}
-  useEffect(()=>{const id=setTimeout(load,250);return()=>clearTimeout(id)},[state.search,state.category]);
+  useEffect(()=>{load()},[]);
+  useEffect(()=>{
+    if(state.search===""&&state.category==="") return;
+    const id=setTimeout(load,250);
+    return()=>clearTimeout(id);
+  },[state.search,state.category]);
   async function save(e){e.preventDefault();const fd=new FormData(e.target);const body=Object.fromEntries(fd);body.minimumStock=Number(body.minimumStock);try{if(form?.id)await api.put(`/api/products/${form.id}`,body);else await api.post("/api/products",body);setForm(null);setMessage("Producto guardado correctamente");load();}catch(e){setMessage(e.response?.data?.message||"Error al guardar");}}
   async function remove(p){if(confirm(`¿Eliminar ${p.name}?`)){await api.delete(`/api/products/${p.id}`);load();}}
   return <Shell title="Productos" subtitle="Catálogo maestro de productos lácteos">

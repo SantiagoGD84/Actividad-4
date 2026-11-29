@@ -100,6 +100,24 @@ Si una tabla continúa mostrando datos antiguos, recargar con `Ctrl+F5` o reinic
 
 En desarrollo, las peticiones frontend usan la ruta relativa `/api`. Vite las redirige al backend en `http://localhost:3000` mediante el proxy configurado en `frontend/vite.config.js`. Esto evita depender de CORS o de una URL absoluta almacenada en caché. El HTML también incluye encabezados y metadatos para evitar caché obsoleta.
 
+## Depuración verificable de Productos, Lotes y Alertas
+
+Error reproducido durante el reinicio: Vite iniciaba antes que Express y el proxy devolvía 502 / ECONNREFUSED para `/api/products`. Los datos eran válidos en PostgreSQL y las solicitudes posteriores podían responder 200, pero la interfaz mostraba temporalmente el estado vacío o el mensaje de error.
+
+Corrección aplicada:
+
+- Productos inicia la carga inmediatamente y no muestra inicialmente "sin resultados".
+- Axios reintenta automáticamente solicitudes GET ante 502, 503, 504 o ausencia de conexión.
+- Productos, Lotes y Alertas conservan indicadores de carga y mensajes de error visibles.
+
+Verificación tras reiniciar ambos servidores:
+
+- Productos: 13 filas visibles y creación temporal realizada.
+- Lotes: 4 filas visibles con relación al producto.
+- Alertas: 16 filas visibles y 1 vencido, 3 próximos a vencer y 11 productos con stock bajo.
+- Recarga del navegador: datos conservados.
+- PostgreSQL: 13 productos, 4 lotes, 5 usuarios y 4 movimientos.
+
 ## Publicación
 
 - Frontend: Vercel, con `VITE_API_URL` apuntando al backend público.

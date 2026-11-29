@@ -11,8 +11,22 @@ api.interceptors.request.use(config=>{
 });
 api.interceptors.response.use(
   response=>response,
-  error=>{
-    if(error.response?.status===401) localStorage.removeItem("buena_leche_token");
+  async error=>{
+    const status=error.response?.status;
+    if(status===401) {
+      localStorage.removeItem("buena_leche_token");
+      localStorage.removeItem("buena_leche_user");
+    }
+    const config=error.config;
+    const retryable=!status || [502,503,504].includes(status);
+    if(config && config.method==="get" && retryable){
+      config.__retryCount=config.__retryCount||0;
+      if(config.__retryCount<6){
+        config.__retryCount+=1;
+        await new Promise(resolve=>setTimeout(resolve,500*config.__retryCount));
+        return api(config);
+      }
+    }
     return Promise.reject(error);
   }
 );
