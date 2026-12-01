@@ -1,5 +1,5 @@
 import { Component,useEffect,useReducer,useState } from "react";
-import { BrowserRouter,NavLink,Navigate,Route,Routes,useNavigate } from "react-router-dom";
+import { BrowserRouter,NavLink,Navigate,Route,Routes,useLocation,useNavigate } from "react-router-dom";
 import { AlertTriangle,BarChart3,Boxes,ChevronRight,LayoutDashboard,LogOut,Milk,PackagePlus,Search,ShoppingBasket,Truck,Users as UsersIcon } from "lucide-react";
 import { BarChart,Bar,PieChart,Pie,Cell,ResponsiveContainer,XAxis,YAxis,Tooltip } from "recharts";
 import api from "./services/api";
@@ -11,7 +11,8 @@ function Brand({compact=false}){
 }
 function Protected({children,roles}){
   const {isAuthenticated,user}=useAuth();
-  if(!isAuthenticated) return <Navigate to="/login" replace />;
+  const location=useLocation();
+  if(!isAuthenticated) return <Navigate to="/login" replace state={{from:location}} />;
   if(roles&&!roles.includes(user.role)) return <Navigate to="/dashboard" replace />;
   return children;
 }
@@ -20,8 +21,8 @@ function Login(){
   const [password,setPassword]=useState("BuenaLeche2026!");
   const [error,setError]=useState("");
   const [loading,setLoading]=useState(false);
-  const {login}=useAuth(); const navigate=useNavigate();
-  async function submit(e){e.preventDefault();setLoading(true);setError("");try{await login(email,password);navigate("/dashboard");}catch(err){setError(err.response?.data?.message||"No fue posible iniciar sesión");}finally{setLoading(false);}}
+  const {login}=useAuth(); const navigate=useNavigate(),location=useLocation();
+  async function submit(e){e.preventDefault();setLoading(true);setError("");try{await login(email,password);navigate(location.state?.from||"/dashboard",{replace:true});}catch(err){setError(err.response?.data?.message||"No fue posible iniciar sesión");}finally{setLoading(false);}}
   return <main className="login-page"><section className="login-story"><div className="story-overlay"/><div className="story-content"><Brand/><div><span className="eyebrow">GESTIÓN INTEGRAL</span><h1>La frescura de tu operación,<br/><b>bajo control.</b></h1><p>Inventario lácteo, trazabilidad de lotes y decisiones oportunas en un solo lugar.</p></div></div></section><section className="login-panel"><form className="login-card" onSubmit={submit}><span className="login-kicker">PORTAL ADMINISTRATIVO</span><h2>Bienvenido de nuevo</h2><p>Ingresa tus credenciales para continuar.</p>{error&&<div className="form-error"><AlertTriangle size={17}/>{error}</div>}<label>Correo electrónico<div className="input-wrap"><input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="correo@buenaleche.com"/></div></label><label>Contraseña<div className="input-wrap"><input type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••"/></div></label><button className="primary login-button" disabled={loading}>{loading?"Ingresando...":"Ingresar"}<ChevronRight size={18}/></button><div className="demo-credentials">Usuario demo: <b>{email}</b></div></form></section></main>;
 }
 
